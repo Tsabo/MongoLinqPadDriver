@@ -1,0 +1,18 @@
+<Solution>
+  <Configurations>
+    <BuildType Name="Debug" />
+    <BuildType Name="Debug_Publish_To_LINQPad" />
+    <BuildType Name="Release" />
+    <Platform Name="x64" />
+  </Configurations>
+  <Folder Name="/Solution Items/">
+    <File Path=".editorconfig" />
+    <File Path="nuget.config" />
+  </Folder>
+  <Project Path="src/MongoLinqPadDriver/MongoLinqPadDriver.csproj">
+    <Platform Project="x64" />
+  </Project>
+  <Project Path="test/MongoLinqPadDriver.Tests/MongoLinqPadDriver.Tests.csproj">
+    <Platform Project="x64" />
+  </Project>
+</Solution>

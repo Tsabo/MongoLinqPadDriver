@@ -1,0 +1,443 @@
+<Window x:Class="MongoLinqPadDriver.MongoConnectionDialog"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="MongoDB Connection"
+        Width="520"
+        SizeToContent="Height"
+        WindowStartupLocation="CenterScreen"
+        ResizeMode="NoResize"
+        Background="#1E1E2E"
+        FontFamily="Segoe UI"
+        FontSize="13">
+
+    <Window.Resources>
+        <!-- Colors -->
+        <SolidColorBrush x:Key="Surface"   Color="#2A2A3E"/>
+        <SolidColorBrush x:Key="Border"    Color="#3D3D5C"/>
+        <SolidColorBrush x:Key="AccentBrush" Color="#4CAF82"/>
+        <SolidColorBrush x:Key="TextMain"  Color="#E8E8F0"/>
+        <SolidColorBrush x:Key="TextMuted" Color="#8888AA"/>
+
+        <!-- TextBox style -->
+        <Style x:Key="InputStyle" TargetType="TextBox">
+            <Setter Property="Background"   Value="#12121C"/>
+            <Setter Property="Foreground"   Value="#E8E8F0"/>
+            <Setter Property="BorderBrush"  Value="#3D3D5C"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="CaretBrush"   Value="#4CAF82"/>
+            <Setter Property="SelectionBrush" Value="#4CAF8255"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="TextBox">
+                        <Border Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                CornerRadius="4">
+                            <ScrollViewer x:Name="PART_ContentHost" Margin="8,0" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsFocused" Value="True">
+                                <Setter Property="BorderBrush" Value="#4CAF82"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- Label style -->
+        <Style x:Key="LabelStyle" TargetType="TextBlock">
+            <Setter Property="Foreground"  Value="#8888AA"/>
+            <Setter Property="FontSize"    Value="11"/>
+            <Setter Property="Margin"      Value="0,0,0,4"/>
+            <Setter Property="FontWeight"  Value="SemiBold"/>
+        </Style>
+
+        <!-- Button style -->
+        <Style x:Key="PrimaryButton" TargetType="Button">
+            <Setter Property="Background"   Value="#4CAF82"/>
+            <Setter Property="Foreground"   Value="#0A0A14"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Padding"      Value="20,10"/>
+            <Setter Property="FontWeight"   Value="Bold"/>
+            <Setter Property="Cursor"       Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border Background="{TemplateBinding Background}"
+                                CornerRadius="4"
+                                Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter Property="Background" Value="#5DC494"/>
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter Property="Background" Value="#3A9E6E"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="SecondaryButton" TargetType="Button">
+            <Setter Property="Background"   Value="Transparent"/>
+            <Setter Property="Foreground"   Value="#8888AA"/>
+            <Setter Property="BorderBrush"  Value="#3D3D5C"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Padding"      Value="20,10"/>
+            <Setter Property="Cursor"       Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                CornerRadius="4"
+                                Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter Property="BorderBrush" Value="#5555AA"/>
+                                <Setter Property="Foreground" Value="#AAAACC"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- Slider style -->
+        <Style x:Key="SliderStyle" TargetType="Slider">
+            <Setter Property="Foreground" Value="#4CAF82"/>
+        </Style>
+
+        <!-- CheckBox style -->
+        <Style TargetType="CheckBox">
+            <Setter Property="Foreground" Value="#E8E8F0"/>
+        </Style>
+
+        <!-- RadioButton style -->
+        <Style TargetType="RadioButton">
+            <Setter Property="Foreground" Value="#E8E8F0"/>
+        </Style>
+
+        <!-- ComboBox style -->
+        <Style x:Key="ComboBoxStyle" TargetType="ComboBox">
+            <Setter Property="Background"      Value="#12121C"/>
+            <Setter Property="Foreground"      Value="#E8E8F0"/>
+            <Setter Property="BorderBrush"     Value="#3D3D5C"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="IsEditable"      Value="True"/>
+            <Setter Property="Height"          Value="36"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ComboBox">
+                        <Border x:Name="Bd"
+                                Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                CornerRadius="4">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="28"/>
+                                </Grid.ColumnDefinitions>
+                                <TextBox x:Name="PART_EditableTextBox"
+                                         Margin="8,0,0,0"
+                                         VerticalAlignment="Center"
+                                         Background="Transparent"
+                                         Foreground="#E8E8F0"
+                                         CaretBrush="#4CAF82"
+                                         SelectionBrush="#4CAF8255"
+                                         BorderThickness="0"
+                                         FocusVisualStyle="{x:Null}"/>
+                                <ToggleButton Grid.Column="1"
+                                              x:Name="PART_ToggleButton"
+                                              Focusable="False"
+                                              IsChecked="{Binding IsDropDownOpen, RelativeSource={RelativeSource TemplatedParent}, Mode=TwoWay}"
+                                              Cursor="Hand">
+                                    <ToggleButton.Template>
+                                        <ControlTemplate TargetType="ToggleButton">
+                                            <Border Background="Transparent">
+                                                <Path Data="M 0 0 L 4 4 L 8 0"
+                                                      Stroke="#8888AA"
+                                                      StrokeThickness="1.5"
+                                                      HorizontalAlignment="Center"
+                                                      VerticalAlignment="Center"
+                                                      Width="8" Height="5"/>
+                                            </Border>
+                                        </ControlTemplate>
+                                    </ToggleButton.Template>
+                                </ToggleButton>
+                                <Popup x:Name="PART_Popup"
+                                       AllowsTransparency="True"
+                                       Focusable="False"
+                                       IsOpen="{TemplateBinding IsDropDownOpen}"
+                                       Placement="Bottom"
+                                       PopupAnimation="Fade">
+                                    <Border Background="#2A2A3E"
+                                            BorderBrush="#3D3D5C"
+                                            BorderThickness="1"
+                                            CornerRadius="0,0,4,4"
+                                            MaxHeight="200"
+                                            MinWidth="{Binding ActualWidth, RelativeSource={RelativeSource AncestorType={x:Type ComboBox}}}">
+                                        <ScrollViewer VerticalScrollBarVisibility="Auto">
+                                            <ItemsPresenter/>
+                                        </ScrollViewer>
+                                    </Border>
+                                </Popup>
+                            </Grid>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsDropDownOpen" Value="True">
+                                <Setter TargetName="Bd" Property="BorderBrush" Value="#4CAF82"/>
+                            </Trigger>
+                            <Trigger Property="IsFocused" Value="True">
+                                <Setter TargetName="Bd" Property="BorderBrush" Value="#4CAF82"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+            <Setter Property="ItemContainerStyle">
+                <Setter.Value>
+                    <Style TargetType="ComboBoxItem">
+                        <Setter Property="Foreground" Value="#E8E8F0"/>
+                        <Setter Property="Background" Value="Transparent"/>
+                        <Setter Property="Padding"    Value="10,7"/>
+                        <Setter Property="Template">
+                            <Setter.Value>
+                                <ControlTemplate TargetType="ComboBoxItem">
+                                    <Border Background="{TemplateBinding Background}"
+                                            Padding="{TemplateBinding Padding}">
+                                        <ContentPresenter/>
+                                    </Border>
+                                    <ControlTemplate.Triggers>
+                                        <Trigger Property="IsHighlighted" Value="True">
+                                            <Setter Property="Background" Value="#3D3D5C"/>
+                                        </Trigger>
+                                    </ControlTemplate.Triggers>
+                                </ControlTemplate>
+                            </Setter.Value>
+                        </Setter>
+                    </Style>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </Window.Resources>
+
+    <Grid Margin="28">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>  <!-- Header -->
+            <RowDefinition Height="16"/>
+            <RowDefinition Height="Auto"/>  <!-- Connection string -->
+            <RowDefinition Height="14"/>
+            <RowDefinition Height="Auto"/>  <!-- Database -->
+            <RowDefinition Height="14"/>
+            <RowDefinition Height="Auto"/>  <!-- Separator -->
+            <RowDefinition Height="14"/>
+            <RowDefinition Height="Auto"/>  <!-- Sample size -->
+            <RowDefinition Height="14"/>
+            <RowDefinition Height="Auto"/>  <!-- Nested types -->
+            <RowDefinition Height="14"/>
+            <RowDefinition Height="Auto"/>  <!-- Excluded -->
+            <RowDefinition Height="14"/>
+            <RowDefinition Height="Auto"/>  <!-- Schema overrides -->
+            <RowDefinition Height="14"/>
+            <RowDefinition Height="Auto"/>  <!-- Cache TTL -->
+            <RowDefinition Height="14"/>
+            <RowDefinition Height="Auto"/>  <!-- Production flag -->
+            <RowDefinition Height="14"/>
+            <RowDefinition Height="Auto"/>  <!-- Test + status -->
+            <RowDefinition Height="20"/>
+            <RowDefinition Height="Auto"/>  <!-- Buttons -->
+        </Grid.RowDefinitions>
+
+        <!-- Header -->
+        <StackPanel Grid.Row="0" Orientation="Horizontal" VerticalAlignment="Center">
+            <Ellipse Width="10" Height="10" Fill="#4CAF82" Margin="0,0,10,0"/>
+            <TextBlock Text="MongoDB Dynamic Driver"
+                       Foreground="#E8E8F0"
+                       FontSize="16"
+                       FontWeight="SemiBold"/>
+        </StackPanel>
+
+        <!-- Connection string -->
+        <StackPanel Grid.Row="2">
+            <TextBlock Style="{StaticResource LabelStyle}" Text="Connection String"/>
+            <TextBox x:Name="TxtConnectionString"
+                     Style="{StaticResource InputStyle}"
+                     Height="36"
+                     ToolTip="Full MongoDB connection string. Supports SRV URIs (mongodb+srv://...) and all standard options."/>
+        </StackPanel>
+
+        <!-- Database -->
+        <Border Grid.Row="4"
+                Background="{StaticResource Surface}"
+                BorderBrush="{StaticResource Border}"
+                BorderThickness="1"
+                CornerRadius="4"
+                Padding="12,10">
+            <StackPanel>
+                <TextBlock Style="{StaticResource LabelStyle}" Text="DATABASE" Margin="0,0,0,10"/>
+                <RadioButton x:Name="RbAllDatabases"
+                             GroupName="DatabaseMode"
+                             Content="Display all databases in TreeView"
+                             Margin="0,0,0,8"
+                             Checked="DatabaseMode_Changed"/>
+                <RadioButton x:Name="RbSpecificDatabase"
+                             GroupName="DatabaseMode"
+                             Content="Specify database"
+                             Margin="0,0,0,8"
+                             Checked="DatabaseMode_Changed"/>
+                <ComboBox x:Name="CmbDatabaseName"
+                          Style="{StaticResource ComboBoxStyle}"
+                          Margin="20,0,0,0"
+                          DropDownOpened="CmbDatabaseName_DropDownOpened"
+                          ToolTip="Select an existing database or type a new database name."/>
+            </StackPanel>
+        </Border>
+
+        <!-- Separator -->
+        <Border Grid.Row="6" Height="1" Background="#3D3D5C"/>
+
+        <!-- Sample size -->
+        <StackPanel Grid.Row="8">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+                <TextBlock Style="{StaticResource LabelStyle}" Text="Sample Size (documents per collection)" VerticalAlignment="Center"/>
+                <TextBlock x:Name="TxtSampleSizeValue" Grid.Column="1"
+                           Foreground="#4CAF82" FontWeight="Bold" FontSize="13"
+                           VerticalAlignment="Center"/>
+            </Grid>
+            <Slider x:Name="SldrSampleSize"
+                    Style="{StaticResource SliderStyle}"
+                    Minimum="10" Maximum="1000" TickFrequency="10"
+                    IsSnapToTickEnabled="True"
+                    ValueChanged="SldrSampleSize_ValueChanged"
+                    Margin="0,6,0,0"/>
+            <TextBlock Text="Higher = better type inference, slower connection"
+                       Foreground="#555570" FontSize="11" Margin="0,4,0,0"/>
+        </StackPanel>
+
+        <!-- Infer nested types -->
+        <CheckBox x:Name="ChkInferNested"
+                  Grid.Row="10"
+                  Content="Infer nested sub-document types (creates inner classes)"
+                  Foreground="#E8E8F0"
+                  ToolTip="When checked, nested documents become typed inner classes. When unchecked, they're typed as BsonDocument."/>
+
+        <!-- Excluded collections -->
+        <StackPanel Grid.Row="12">
+            <TextBlock Style="{StaticResource LabelStyle}" Text="Exclude Collections (comma-separated, optional)"/>
+            <TextBox x:Name="TxtExcluded"
+                     Style="{StaticResource InputStyle}"
+                     Height="36"
+                     ToolTip="Comma-separated list of collection names to skip during schema inference. Useful for very large or system collections."/>
+        </StackPanel>
+
+        <!-- Schema overrides file -->
+        <StackPanel Grid.Row="14">
+            <TextBlock Style="{StaticResource LabelStyle}" Text="Schema Overrides File (optional)"/>
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="8"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+                <TextBox x:Name="TxtSchemaOverridesPath"
+                         Style="{StaticResource InputStyle}"
+                         Height="36"
+                         ToolTip="Path to a JSON file with field type overrides and additions. Changes take effect on the next schema refresh (saving the file auto-busts the cache)."/>
+                <Button Grid.Column="2"
+                        Content="Browse…"
+                        Style="{StaticResource SecondaryButton}"
+                        Padding="12,0"
+                        Height="36"
+                        Click="BtnBrowseOverrides_Click"/>
+            </Grid>
+            <TextBlock Text="Override inferred field types or add sparse fields — see README for format"
+                       Foreground="#555570" FontSize="11" Margin="0,4,0,0"/>
+        </StackPanel>
+
+        <!-- Schema cache TTL -->
+        <StackPanel Grid.Row="16">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+                <TextBlock Style="{StaticResource LabelStyle}" Text="Schema Cache (hours)" VerticalAlignment="Center"/>
+                <TextBlock x:Name="TxtCacheTtlValue" Grid.Column="1"
+                           Foreground="#4CAF82" FontWeight="Bold" FontSize="13"
+                           VerticalAlignment="Center"/>
+            </Grid>
+            <Slider x:Name="SldrCacheTtl"
+                    Style="{StaticResource SliderStyle}"
+                    Minimum="0" Maximum="72" TickFrequency="1"
+                    IsSnapToTickEnabled="True"
+                    ValueChanged="SldrCacheTtl_ValueChanged"
+                    Margin="0,6,0,0"/>
+            <TextBlock Text="0 = always re-sample on connect  |  24 = cache for one day (default)"
+                       Foreground="#555570" FontSize="11" Margin="0,4,0,0"/>
+        </StackPanel>
+
+        <!-- Production database flag -->
+        <Border Grid.Row="18"
+                Background="#2A1A0A"
+                BorderBrush="#CC6600"
+                BorderThickness="1"
+                CornerRadius="4"
+                Padding="10,8">
+            <CheckBox x:Name="ChkIsProduction"
+                      Foreground="#FFAA44"
+                      FontWeight="SemiBold"
+                      Content="Production database"
+                      ToolTip="When checked, LINQPad displays a red production warning banner for this connection to help prevent accidental writes to live data."/>
+        </Border>
+
+        <!-- Test connection -->
+        <Grid Grid.Row="20">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Width="12"/>
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+            <Button x:Name="BtnTest"
+                    Content="Test Connection"
+                    Style="{StaticResource SecondaryButton}"
+                    Click="BtnTest_Click"/>
+            <TextBlock x:Name="TxtStatus"
+                       Grid.Column="2"
+                       VerticalAlignment="Center"
+                       TextWrapping="Wrap"
+                       Foreground="#555570"
+                       FontSize="12"/>
+        </Grid>
+
+        <!-- Action buttons -->
+        <Grid Grid.Row="22">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="12"/>
+                <ColumnDefinition Width="Auto"/>
+            </Grid.ColumnDefinitions>
+            <Button Content="Cancel"
+                    Style="{StaticResource SecondaryButton}"
+                    Click="BtnCancel_Click"/>
+            <Button Grid.Column="2"
+                    x:Name="BtnOk"
+                    Content="Connect"
+                    Style="{StaticResource PrimaryButton}"
+                    Click="BtnOk_Click"
+                    MinWidth="100"/>
+        </Grid>
+    </Grid>
+</Window>
